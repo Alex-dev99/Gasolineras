@@ -1,0 +1,121 @@
+<div class="container mt-4">
+  <h1 class="text-center mb-4">Consulta de Gasolineras</h1>
+  
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <label for="provincia" class="form-label">Selecciona una Provincia:</label>
+      <select 
+        id="provincia" 
+        class="form-select" 
+        [(ngModel)]="provinciaSeleccionada"
+        (change)="onProvinciaSeleccionada()"
+        [disabled]="cargandoProvincias">
+        <option value="" disabled selected>-- Selecciona una provincia --</option>
+        <option *ngFor="let provincia of provincias" [value]="provincia.IDPovincia">
+          {{ provincia.Provincia }} ({{ provincia.CCAA }})
+        </option>
+      </select>
+      <div *ngIf="cargandoProvincias" class="mt-2">
+        <div class="spinner-border spinner-border-sm" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+        <span class="ms-2">Cargando provincias...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selector de Municipio -->
+  <div class="row mb-4" *ngIf="provinciaSeleccionada">
+    <div class="col-md-6">
+      <label for="municipio" class="form-label">Selecciona un Municipio:</label>
+      <select 
+        id="municipio" 
+        class="form-select" 
+        [(ngModel)]="municipioSeleccionado"
+        (change)="onMunicipioSeleccionado()"
+        [disabled]="cargandoMunicipios || !provinciaSeleccionada">
+        <option value="" disabled selected>-- Selecciona un municipio --</option>
+        <option *ngFor="let municipio of municipios" [value]="municipio.IDMunicipio">
+          {{ municipio.Municipio }}
+        </option>
+      </select>
+      <div *ngIf="cargandoMunicipios" class="mt-2">
+        <div class="spinner-border spinner-border-sm" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+        <span class="ms-2">Cargando municipios...</span>
+      </div>
+    </div>
+  </div>
+
+
+  <div *ngIf="cargandoGasolineras" class="text-center my-4">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+    <p class="mt-2">Buscando gasolineras...</p>
+  </div>
+
+  <div *ngIf="mostrarTablaGasolineras && gasolineras.length > 0" class="mt-4">
+    <h3 class="mb-3">
+      Gasolineras en {{ getMunicipioNombre() }}, {{ getProvinciaNombre() }}
+      <span class="badge bg-primary ms-2">{{ gasolineras.length }} encontradas</span>
+    </h3>
+    
+    <div class="table-responsive">
+      <table class="table table-striped table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>Gasolinera</th>
+            <th>Dirección</th>
+            <th>Gasóleo A</th>
+            <th>Gasolina 95</th>
+            <th>Gasolina 98</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let gasolinera of gasolineras">
+            <td><strong>{{ gasolinera.Rotulo }}</strong></td>
+            <td>{{ gasolinera.Direccion }}</td>
+            <td>
+              <span *ngIf="gasolinera.PrecioGasoleoA && gasolinera.PrecioGasoleoA !== ''" 
+                    class="badge bg-success">
+                {{ gasolinera.PrecioGasoleoA }} €
+              </span>
+              <span *ngIf="!gasolinera.PrecioGasoleoA || gasolinera.PrecioGasoleoA === ''" 
+                    class="badge bg-secondary">
+                N/D
+              </span>
+            </td>
+            <td>
+              <span *ngIf="gasolinera.PrecioGasolina95E5 && gasolinera.PrecioGasolina95E5 !== ''" 
+                    class="badge bg-warning text-dark">
+                {{ gasolinera.PrecioGasolina95E5 }} €
+              </span>
+              <span *ngIf="!gasolinera.PrecioGasolina95E5 || gasolinera.PrecioGasolina95E5 === ''" 
+                    class="badge bg-secondary">
+                N/D
+              </span>
+            </td>
+            <td>
+              <span *ngIf="gasolinera.PrecioGasolina98E5 && gasolinera.PrecioGasolina98E5 !== ''" 
+                    class="badge bg-danger">
+                {{ gasolinera.PrecioGasolina98E5 }} €
+              </span>
+              <span *ngIf="!gasolinera.PrecioGasolina98E5 || gasolinera.PrecioGasolina98E5 === ''" 
+                    class="badge bg-secondary">
+                N/D
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div *ngIf="mostrarTablaGasolineras && gasolineras.length === 0 && !cargandoGasolineras" 
+       class="alert alert-warning mt-4">
+    <h4 class="alert-heading">No se encontraron gasolineras</h4>
+    <p>No hay gasolineras registradas en el municipio seleccionado.</p>
+  </div>
+</div>
